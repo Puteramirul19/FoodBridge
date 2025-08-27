@@ -25,6 +25,7 @@
             backdrop-filter: blur(10px);
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding: 15px 0;
         }
         
         .navbar-brand {
@@ -35,16 +36,142 @@
             transform: scale(1.05);
         }
         
-        .navbar .btn {
-            border-radius: 25px;
-            padding: 8px 20px;
-            font-weight: 600;
-            transition: all 0.3s ease;
+        /* Enhanced Navigation Buttons */
+        .nav-auth-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
         }
         
-        .navbar .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        .btn-nav-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 28px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-nav-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-nav-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .btn-nav-login:hover::before {
+            left: 100%;
+        }
+        
+        .btn-nav-register {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: 3px solid transparent;
+            border-radius: 25px;
+            padding: 12px 28px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-nav-register::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            z-index: -1;
+            transition: all 0.4s ease;
+            border-radius: 22px;
+        }
+        
+        .btn-nav-register::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+            z-index: 1;
+        }
+        
+        .btn-nav-register:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(79, 172, 254, 0.5);
+            color: white;
+        }
+        
+        .btn-nav-register:hover::after {
+            left: 100%;
+        }
+        
+        .btn-nav-register i {
+            margin-right: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .btn-nav-register:hover i {
+            transform: scale(1.2);
+        }
+        
+        .btn-dashboard {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 28px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-dashboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.4);
+            color: white;
+        }
+        
+        .btn-dashboard:hover::before {
+            left: 100%;
         }
         
         /* Hero Section */
@@ -239,7 +366,7 @@
             transition: all 0.4s ease;
             position: relative;
             overflow: hidden;
-            text-center: center;
+            text-align: center;
         }
         
         .impact-stat::before {
@@ -315,12 +442,19 @@
             opacity: 0.9;
         }
         
-        /* Animations */
+        /* Floating Animation for Icons */
         @keyframes float {
-            0%, 100% { transform: rotate(45deg) translateY(0px); }
-            50% { transform: rotate(45deg) translateY(-20px); }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
         }
         
+        .btn-nav-login i,
+        .btn-nav-register i,
+        .btn-dashboard i {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Animations */
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -367,6 +501,20 @@
             .feature-box {
                 margin-bottom: 40px;
             }
+            
+            .nav-auth-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn-nav-login,
+            .btn-nav-register,
+            .btn-dashboard {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                text-align: center;
+                min-width: 120px;
+            }
         }
         
         /* Scroll animations */
@@ -379,6 +527,21 @@
         .animate-on-scroll.animate {
             opacity: 1;
             transform: translateY(0);
+        }
+        
+        /* Glowing effect for register button */
+        @keyframes glow {
+            0% { box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4); }
+            50% { box-shadow: 0 4px 20px rgba(79, 172, 254, 0.6), 0 0 30px rgba(79, 172, 254, 0.3); }
+            100% { box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4); }
+        }
+        
+        .btn-nav-register {
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        .btn-nav-register:hover {
+            animation: none;
         }
     </style>
 </head>
@@ -394,21 +557,26 @@
                 <span class="fw-bold" style="color: #4A5568; font-size: 1.4rem;">FoodBridge</span>
             </a>
             <div class="ms-auto">
-            @guest
-                <a href="{{ route('login') }}" class="btn btn-outline-secondary me-3">
-                    <i class="fas fa-sign-in-alt me-2"></i>Login
-                </a>
-                <a href="{{ route('register') }}" class="btn btn-primary">
-                    <i class="fas fa-user-plus me-2"></i>Register
-                </a>
-            @else
-                <a href="{{ 
-                    auth()->user()->role === 'admin' ? route('admin.dashboard') : 
-                    (auth()->user()->role === 'donor' ? route('donor.dashboard') : route('recipient.dashboard')) 
-                }}" class="btn btn-primary">
-                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                </a>
-            @endguest
+                <div class="nav-auth-buttons">
+                    @guest
+                        <a href="{{ route('login') }}" class="btn-nav-login">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Sign In
+                        </a>
+                        <a href="{{ route('register') }}" class="btn-nav-register">
+                            <i class="fas fa-user-plus"></i>
+                            Join FoodBridge
+                        </a>
+                    @else
+                        <a href="{{ 
+                            auth()->user()->role === 'admin' ? route('admin.dashboard') : 
+                            (auth()->user()->role === 'donor' ? route('donor.dashboard') : route('recipient.dashboard')) 
+                        }}" class="btn-dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                    @endguest
+                </div>
             </div>
         </div>
     </nav>
