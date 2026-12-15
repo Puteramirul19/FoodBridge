@@ -57,6 +57,18 @@ class RescueTest extends TestCase
         $this->assertSame(RescueStatus::Collected, $rescue->fresh()->state());
     }
 
+    public function test_the_shop_is_warned_before_handing_over_early(): void
+    {
+        $rescue = Rescue::factory()->create();
+        $page = route('partner.pickups.show', $rescue);
+        $this->actingAs($rescue->listing->partner->user);
+
+        $this->get($page)->assertSee(__('partner.early_title'));
+
+        $this->travelTo($rescue->listing->pickup_from->addMinute());
+        $this->get($page)->assertDontSee(__('partner.early_title'))->assertSee(trans_choice('partner.hand_over', $rescue->portions));
+    }
+
     public function test_a_rescue_is_only_collected_once(): void
     {
         $rescue = Rescue::factory()->create();
