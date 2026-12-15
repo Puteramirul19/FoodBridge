@@ -1,155 +1,144 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/gabarito';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Gabarito Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-plum-50: #faf6fb;
+    --color-plum-100: #f0e5f3;
+    --color-plum-200: #dcc5e2;
+    --color-plum-500: #7d4a8b;
+    --color-plum-700: #56295f;
+    --color-plum-800: #421d4b;
+    --color-plum-900: #311338;
+    --color-mango-100: #fff0c2;
+    --color-mango-300: #ffd766;
+    --color-mango-400: #ffc42e;
+    --color-mango-500: #f5ad05;
+    --color-chilli-100: #fde4df;
+    --color-chilli-600: #c5341d;
+    --color-chilli-700: #a32814;
+    --color-pandan-100: #dcf0dc;
+    --color-pandan-700: #22663a;
+    --color-ink: #2a1a2e;
+    --color-muted: #67596b;
+    --color-line: #e6dfe8;
+    --color-ground: #f6f3f7;
 }
 
-/* Global Styles */
-body {
-    font-family: 'Arial', sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f4f4f4;
-    line-height: 1.6;
-}
-
-.container {
-    width: 90%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-/* Form Styles */
-.form-group {
-    margin-bottom: 15px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-.form-group input,
-.form-group select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-}
-
-.btn {
-    display: inline-block;
-    padding: 10px 15px;
-    background-color: #28a745;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-}
-
-.btn:hover {
-    background-color: #218838;
-}
-
-.btn-danger {
-    background-color: #dc3545;
-}
-
-.btn-danger:hover {
-    background-color: #c82333;
-}
-
-/* Flash Messages */
-.flash-message {
-    padding: 10px;
-    margin-bottom: 15px;
-    border-radius: 4px;
-}
-
-.flash-success {
-    background-color: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
-}
-
-.flash-error {
-    background-color: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-}
-
-/* Dashboard Styles */
-.dashboard-actions {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-/* Donations Grid */
-.donations-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 15px;
-}
-
-.donation-card {
-    background-color: white;
-    border: 1px solid #ddd;
-    padding: 15px;
-    border-radius: 4px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-/* Tables */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-}
-
-table th, table td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: left;
-}
-
-table th {
-    background-color: #f2f2f2;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .container {
-        width: 95%;
+@layer base {
+    html {
+        color-scheme: light;
+        scroll-behavior: smooth;
     }
 
-    .donations-grid {
-        grid-template-columns: 1fr;
+    body {
+        @apply bg-ground font-sans text-base text-ink antialiased;
+    }
+
+    h1, h2, h3 {
+        @apply font-display font-semibold text-balance;
+    }
+
+    button:not(:disabled), summary {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-mango-500);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, ::before, ::after {
+            animation: none !important;
+            transition: none !important;
+        }
     }
 }
 
-/* Navigation */
-.main-nav {
-    background-color: #343a40;
-    padding: 15px 0;
-}
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold whitespace-nowrap transition-colors disabled:opacity-60;
+    }
 
-.main-nav a {
-    color: white;
-    text-decoration: none;
-    margin-right: 15px;
-}
+    .btn-primary {
+        @apply bg-plum-800 text-white hover:bg-plum-700;
+    }
 
-.main-nav a:hover {
-    color: #ddd;
+    .btn-mango {
+        @apply bg-mango-400 text-plum-900 hover:bg-mango-300;
+    }
+
+    .btn-quiet {
+        @apply border border-line bg-white text-ink hover:bg-plum-50;
+    }
+
+    .btn-danger {
+        @apply bg-chilli-600 text-white hover:bg-chilli-700;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-white;
+    }
+
+    .link {
+        @apply font-semibold text-plum-700 underline decoration-plum-200 decoration-2 underline-offset-4 hover:decoration-plum-700;
+    }
+
+    .input {
+        @apply block min-h-11 w-full rounded-lg border border-[#a697aa] bg-white px-3 py-2 text-base text-ink placeholder:text-[#85778a] aria-invalid:border-chilli-600;
+    }
+
+    .table {
+        @apply w-full text-left text-[15px];
+    }
+
+    .table th {
+        @apply border-b border-line px-5 py-3 text-sm font-semibold text-muted;
+    }
+
+    .table td {
+        @apply border-b border-line px-5 py-3.5 align-middle;
+    }
+
+    .table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    /* On phones each row becomes a small labelled block. */
+    @media (width < 48rem) {
+        .table thead {
+            @apply sr-only;
+        }
+
+        .table tr {
+            @apply block border-b border-line px-5 py-4 last:border-b-0;
+        }
+
+        .table td {
+            @apply flex items-center justify-between gap-4 border-0 px-0 py-1 text-right;
+        }
+
+        .table td:first-child {
+            @apply block pb-2 text-left;
+        }
+
+        .table td[data-label]::before {
+            content: attr(data-label);
+            @apply shrink-0 text-sm text-muted;
+        }
+    }
+
+    dialog::backdrop {
+        background: rgb(49 19 56 / 0.55);
+    }
 }

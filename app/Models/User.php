@@ -2,28 +2,53 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
+use App\Support\PhoneNumber;
+use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
-    use Notifiable;
+    use HasFactory, Notifiable;
 
-    protected $fillable = [
-        'name', 'email', 'phone_number', 'role', 'password'
-    ];
+    // role and is_active are deliberately not mass assignable.
+    protected $fillable = ['name', 'email', 'phone', 'password', 'locale'];
 
-    protected $hidden = [
-        'password', 'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
-    public function donations()
+    protected $attributes = ['is_active' => true];
+
+    protected function casts(): array
     {
-        return $this->hasMany(Donation::class, 'user_id');
+        return [
+            'role' => Role::class,
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
     }
 
-    public function reservations()
+    protected function phone(): Attribute
     {
-        return $this->hasMany(Reservation::class, 'recipient_id');
+        return Attribute::set(fn (string $value) => PhoneNumber::normalise($value));
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function partner(): HasOne
+    {
+        return $this->hasOne(Partner::class);
+    }
+
+    public function rescues(): HasMany
+    {
+        return $this->hasMany(Rescue::class);
     }
 }

@@ -1,106 +1,69 @@
 <?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\FoodController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Partner;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Rescuer\RescueController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DonationController;
-use App\Http\Controllers\ReservationController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\DonorController;
-use App\Http\Controllers\RecipientController;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Donation;
 
-// Public Routes - Updated with new requirements
-Route::get('/', function () {
-    // UPDATED: Total servings from ONLY completed donations (not expired)
-    $totalServings = \App\Models\Donation::where('status', 'completed')
-                                        ->sum('estimated_servings') ?: 0;
-    
-    // UPDATED: Active donors - just registered donors with active accounts (no donation requirement)
-    $activeDonors = \App\Models\User::where('role', 'donor')
-                                    ->where('is_active', true)
-                                    ->count();
-    
-    // UPDATED: Active recipients - just registered recipients with active accounts (no reservation requirement)
-    $activeRecipients = \App\Models\User::where('role', 'recipient')
-                                        ->where('is_active', true)
-                                        ->count();
-    
-    return view('welcome', compact(
-        'totalServings', 
-        'activeDonors', 
-        'activeRecipients'
-    ));
-})->name('home');
+// Open to everyone
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/food', [FoodController::class, 'index'])->name('food.index');
+Route::get('/food/{listing}', [FoodController::class, 'show'])->name('food.show');
+Route::get('/shops/{partner}', [FoodController::class, 'shop'])->name('shops.show');
+Route::post('/locale', LocaleController::class)->name('locale');
 
-// Authentication Routes
-Route::prefix('auth')->group(function () {
-    // Registration Routes
-    Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
-
-    // Login Routes
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
-
-    // Logout Route
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/register/shop', [RegisterController::class, 'createShop'])->name('register.shop');
+    Route::post('/register/shop', [RegisterController::class, 'storeShop'])->middleware('throttle:10,1');
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
 
-// Donor Routes (protected)
-Route::middleware(['auth', 'active', 'role:donor'])->prefix('donor')->name('donor.')->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [DonorController::class, 'dashboard'])->name('dashboard');
-    
-    // Pending Pickups Management
-    Route::get('/pending-pickups', [DonorController::class, 'pendingPickups'])->name('pending-pickups');
-    Route::post('/confirm-pickup/{reservation}', [ReservationController::class, 'confirmPickup'])->name('confirm-pickup');
-    Route::post('/mark-not-collected/{reservation}', [ReservationController::class, 'markNotCollected'])->name('mark-not-collected');
-    
-    // Existing Donation Routes
-    Route::get('/donations', [DonationController::class, 'index'])->name('donations.index');
-    Route::get('/donations/create', [DonationController::class, 'create'])->name('donations.create');
-    Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
-    Route::get('/donations/{donation}/edit', [DonationController::class, 'edit'])->name('donations.edit');
-    Route::put('/donations/{donation}', [DonationController::class, 'update'])->name('donations.update');
-    Route::delete('/donations/{donation}', [DonationController::class, 'destroy'])->name('donations.destroy');
-    Route::get('/donations/{donation}', [DonationController::class, 'show'])->name('donations.show');
-});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 
-// Recipient Routes (protected)
-Route::middleware(['auth', 'active', 'role:recipient'])->prefix('recipient')->name('recipient.')->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [RecipientController::class, 'dashboard'])->name('dashboard');
-    // Donations Browsing
-    Route::get('/donations/browse', [RecipientController::class, 'browseDonations'])->name('donations.browse');
+    Route::middleware('role:rescuer')->name('rescues.')->group(function () {
+        Route::get('/food/{listing}/reserve', [RescueController::class, 'create'])->name('create');
+        Route::post('/food/{listing}/reserve', [RescueController::class, 'store'])->name('store');
+        Route::get('/pickups', [RescueController::class, 'index'])->name('index');
+        Route::get('/pickups/{rescue}', [RescueController::class, 'show'])->name('show');
+        Route::post('/pickups/{rescue}/cancel', [RescueController::class, 'cancel'])->name('cancel');
+    });
 
-    // Reservations
-    Route::get('/reservations', [RecipientController::class, 'listReservations'])->name('reservations');
-    Route::get('/reservations/{reservation}', [RecipientController::class, 'showReservationDetails'])
-        ->name('reservations.details');
-    Route::delete('/reservations/{reservation}/cancel', [RecipientController::class, 'cancelReservation'])
-        ->name('reservations.cancel');
+    Route::middleware('role:partner')->prefix('partner')->name('partner.')->group(function () {
+        Route::get('/', Partner\DashboardController::class)->name('dashboard');
+        Route::resource('listings', Partner\ListingController::class)->except('destroy');
+        Route::post('/listings/{listing}/withdraw', [Partner\ListingController::class, 'withdraw'])->name('listings.withdraw');
+        // Slows down anyone guessing codes.
+        Route::post('/pickups/find', [Partner\PickupController::class, 'find'])->middleware('throttle:30,1')->name('pickups.find');
+        Route::get('/pickups/{rescue}', [Partner\PickupController::class, 'show'])->name('pickups.show');
+        Route::post('/pickups/{rescue}/collect', [Partner\PickupController::class, 'collect'])->name('pickups.collect');
+        Route::get('/shop', [Partner\ShopController::class, 'edit'])->name('shop.edit');
+        Route::put('/shop', [Partner\ShopController::class, 'update'])->name('shop.update');
+    });
 
-    // Reserve a specific donation
-    Route::post('/donations/{donation}/accept', [ReservationController::class, 'store'])
-        ->name('donations.accept');
-});
-
-// Admin Routes (protected)
-Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    // User Management
-    Route::get('/users', [AdminController::class, 'manageUsers'])->name('users.index');
-    Route::put('/users/{user}/toggle-status', [AdminController::class, 'toggleUserStatus'])->name('users.toggle-status');
-    
-    // Report Generation Routes
-    Route::get('/generate-reports', [AdminController::class, 'showReportForm'])->name('show-reports');
-    Route::post('/generate-reports', [AdminController::class, 'generateReports'])->name('generate-reports');
-});
-
-// Profile Routes 
-Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
-    Route::get('/profile/edit', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::get('/accounts', [Admin\AccountController::class, 'index'])->name('accounts.index');
+        Route::put('/accounts/{user}/status', [Admin\AccountController::class, 'status'])->name('accounts.status');
+        Route::post('/shops/{partner}/approve', [Admin\AccountController::class, 'approve'])->name('shops.approve');
+        Route::get('/export', Admin\ExportController::class)->name('export');
+    });
 });
