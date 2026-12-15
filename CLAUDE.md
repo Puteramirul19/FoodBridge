@@ -33,6 +33,10 @@ Roles (`users.role`): `donor`, `recipient`, `admin`. Routes are in `routes/web.p
 - `routes/console.php` schedules the same clean-up daily. It only runs if the scheduler is running.
 - Some migrations use MySQL-only SQL, so SQLite will not work.
 
+## Tests
+
+Run `php artisan test` with the port 3307 database running. Tests use a separate `foodbridge_test` database and wipe it; `phpunit.xml` sets the connection. `tests/TestCase.php` refuses to run against anything else, so keep that guard. Test classes that touch the database need `RefreshDatabase`.
+
 ## Known bug: do not fix
 
 Confirming a pickup after the best-before date reports success but deletes the reservation. The owner wants to fix this personally. Do not fix it or work around it unless asked.
