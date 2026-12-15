@@ -1,42 +1,38 @@
 # FoodBridge
 
-Laravel 12 food donation app (PHP 8.4.1+, MySQL, Blade views). Donors list surplus food, recipients reserve it, donors confirm the pickup.
+Free surplus food from shops. Laravel 13, PHP 8.4, MySQL, Blade components, Tailwind 4, Vite. Setup, accounts and hosting are in `README.md`.
 
 ## Running it
 
-- Ctrl+Shift+B in VS Code starts the database and the site.
-- Site: `php artisan serve`, at http://127.0.0.1:8010. The port comes from `SERVER_PORT` in `.env`.
-- Database: `start-db.ps1` runs FoodBridge's own MySQL on port 3307. Data lives in `%LOCALAPPDATA%\FoodBridge\mysql-data`.
+- Ctrl+Shift+B in VS Code starts the database and the site, at http://127.0.0.1:8010 (`SERVER_PORT` in `.env`).
+- `start-db.ps1` runs FoodBridge's own MySQL on port 3307.
 - **Do not touch port 8000 or the MySQL on port 3306.** They belong to other work on this PC.
-- No `npm` step is needed: the views load Bootstrap from a CDN and do not use Vite.
-
-## Git
-
-- Local `main` may still track an old `.env` and `vendor/`. Switching to it would overwrite the real ones.
-- Never run `git switch main` until `chore/revive-setup` is merged on GitHub **and** local main has been updated, from another branch, with `git fetch origin main:main`. Check with `git ls-tree main .env`: it must print nothing.
+- Run `npm run build` after changing views, CSS or JS. Tailwind only includes classes it finds in the views.
 - Ask before pushing.
 
-## How the app works
+## The idea
 
-Roles (`users.role`): `donor`, `recipient`, `admin`. Routes are in `routes/web.php`, grouped by role behind the `auth`, `active` and `role:<role>` middleware. Admins can deactivate users and generate reports.
+A **partner** (shop) posts a **listing**: portions plus a pickup window. A **rescuer** reserves portions, which creates a **rescue** with a six-character code. The partner enters the code at the counter and hands over. **Admins** approve shops and suspend accounts. There are no payments.
 
-| Step | Route name | Code | Donation status | Reservation status |
-|---|---|---|---|---|
-| Donate | `donor.donations.store` | `DonationController@store` | `available` | none |
-| Reserve | `recipient.donations.accept` | `ReservationController@store` | `reserved` | `pending` |
-| Confirm pickup | `donor.confirm-pickup` | `ReservationController@confirmPickup` | `completed` | `completed` |
+On screen say "shop", "food", "pickup" and "reservation". "Partner", "listing" and "rescue" are code names, except "Listings" in the shop's menu.
 
-- Cancelling (recipient) or "not collected" (donor) deletes the reservation.
-- Model events in `app/Models/Reservation.php` keep the donation status in step with its reservations. `Donation::determineStatus()` holds the rules.
-- A donation expires the day after `best_before`, not on the day itself.
-- **Reading donations can write to the database.** A global scope on `Donation` calls `updateExpiredDonations()` on every Eloquent query. It marks past-date donations `expired` and deletes their pending reservations.
-- `routes/console.php` schedules the same clean-up daily. It only runs if the scheduler is running.
-- Some migrations use MySQL-only SQL, so SQLite will not work.
+## Rules to keep
+
+- **States are worked out, never stored by a timer.** `Listing::state()` and `Rescue::state()` derive Ended, Full and Missed from the facts. Reading a page must never write. There is no scheduler.
+- **All reserving, cancelling, collecting and withdrawing goes through `app/Services/RescueService.php`.** It locks the listing row first, so portions cannot be oversold. `portions_left` changes only there and in `Partner/ListingController`, under the same lock.
+- Rescues are closed, never deleted. Their history feeds the numbers.
+- A pickup can be confirmed after the window closes, because shops confirm late.
+- `role`, `is_active` and `approved_at` are not mass assignable. Keep it that way.
+- Broken rules throw `RescueException` with a translated message for the person.
+- A limit on upcoming pickups per person, the languages and the photo disk are in `config/foodbridge.php`.
+
+## Text and design
+
+- Every visible text lives in `lang/en` and `lang/ms`. Add both; a test compares them.
+- Colours, fonts, buttons and inputs are defined in `resources/css/app.css`. Reuse `resources/views/components` before writing new markup.
+- Layouts: `public` for visitors and rescuers, `workspace` for shops and admins, `auth` for log in and sign up.
+- Food without a photo gets a drawing for its category (`food-art`, `food-shape`).
 
 ## Tests
 
-Run `php artisan test` with the port 3307 database running. Tests use a separate `foodbridge_test` database and wipe it; `phpunit.xml` sets the connection. `tests/TestCase.php` refuses to run against anything else, so keep that guard. Test classes that touch the database need `RefreshDatabase`.
-
-## Known bug: do not fix
-
-Confirming a pickup after the best-before date reports success but deletes the reservation. The cause is the `Donation` global scope above, so any page that reads donations deletes it too, not only the confirm action. The owner wants to fix this personally. Do not fix it or work around it unless asked.
+`php artisan test`, with the port 3307 database running. Tests wipe `foodbridge_test`. `tests/TestCase.php` refuses any other database, so keep that guard, and never run tests with a cached config. `PagesTest` opens every page in both languages: add new pages to its list. Run `vendor/bin/pint` before committing.
