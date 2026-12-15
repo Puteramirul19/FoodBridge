@@ -1,6 +1,6 @@
 # FoodBridge
 
-Laravel 12 food donation app (PHP 8.2+, MySQL, Blade views). Donors list surplus food, recipients reserve it, donors confirm the pickup.
+Laravel 12 food donation app (PHP 8.4.1+, MySQL, Blade views). Donors list surplus food, recipients reserve it, donors confirm the pickup.
 
 ## Running it
 
@@ -39,4 +39,4 @@ Run `php artisan test` with the port 3307 database running. Tests use a separate
 
 ## Known bug: do not fix
 
-Confirming a pickup after the best-before date reports success but deletes the reservation. The owner wants to fix this personally. Do not fix it or work around it unless asked.
+Confirming a pickup after the best-before date reports success but deletes the reservation. The cause is the `Donation` global scope above, so any page that reads donations deletes it too, not only the confirm action. The owner wants to fix this personally. Do not fix it or work around it unless asked.
