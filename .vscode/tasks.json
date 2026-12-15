@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "FoodBridge: database",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/start-db.ps1"],
+            "problemMatcher": []
+        },
+        {
+            "label": "FoodBridge: start",
+            "type": "shell",
+            "command": "php artisan serve",
+            "dependsOn": "FoodBridge: database",
+            "isBackground": true,
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        }
+    ]
+}

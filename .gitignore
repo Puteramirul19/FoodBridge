@@ -24,3 +24,14 @@ bld/
 *.user
 *.userosscache
 *.sln.docstates
+
+# Laravel
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+.env
+.env.backup
+.phpunit.result.cache
