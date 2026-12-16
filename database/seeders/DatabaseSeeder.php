@@ -11,9 +11,12 @@ use App\Models\Listing;
 use App\Models\Partner;
 use App\Models\Rescue;
 use App\Models\User;
+use App\Services\DemoService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /** Made-up shops, people and six months of activity. */
@@ -23,13 +26,15 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $password = config('foodbridge.demo_password');
+        // Demo visitors sign in with one click, so nobody needs the password.
+        $password = DemoService::enabled() ? Str::random(40) : config('foodbridge.demo_password');
 
         if (app()->isProduction() && blank($password)) {
             throw new RuntimeException('Set DEMO_PASSWORD before adding sample accounts to a live site.');
         }
 
-        $this->password = $password ?: 'password';
+        // Hashed once here: hashing it for every account is slow.
+        $this->password = Hash::make($password ?: 'password');
 
         DB::transaction(fn () => $this->seed());
     }

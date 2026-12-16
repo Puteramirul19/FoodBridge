@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\Allergen;
 use App\Enums\Diet;
 use App\Enums\FoodCategory;
+use App\Services\DemoService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class ListingRequest extends FormRequest
             'portions' => ['required', 'integer', 'min:1', 'max:500'],
             'max_per_person' => ['required', 'integer', 'min:1', 'lte:portions'],
             'instructions' => ['nullable', 'string', 'max:300'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
+            'photo' => DemoService::enabled() ? ['prohibited'] : ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             ...$times,
         ];
     }

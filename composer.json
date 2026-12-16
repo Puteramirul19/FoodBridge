@@ -11,6 +11,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-gd": "*",
+        "ext-pdo_mysql": "*",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },

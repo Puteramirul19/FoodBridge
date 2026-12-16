@@ -1,4 +1,8 @@
-<x-layouts.auth :title="__('account.login')">
+@php $demo = App\Services\DemoService::enabled(); @endphp
+<x-layouts.auth :title="$demo ? __('demo.choose') : __('account.login')" :lead="$demo ? __('demo.choose_lead') : null">
+@if ($demo)
+    <div class="grid gap-3"><x-demo-roles big/></div>
+@else
     <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
         <x-field name="email" type="email" :label="__('account.email')" autocomplete="username" autofocus/>
@@ -10,4 +14,5 @@
     @env('local')
         <div class="mt-8 rounded-lg bg-mango-100 p-4 text-[15px]"><p class="font-semibold">{{ __('account.samples') }}</p><p class="mt-1">aina@example.com<br>shop@example.com<br>admin@example.com</p><p class="mt-1">{{ __('account.password') }}: password</p></div>
     @endenv
+@endif
 </x-layouts.auth>

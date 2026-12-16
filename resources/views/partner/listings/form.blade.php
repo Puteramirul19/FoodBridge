@@ -13,7 +13,7 @@
             <h2 class="text-xl sm:col-span-2">{{ __('partner.section_food') }}</h2>
             <x-field name="title" :label="__('partner.title')" :value="$listing->title" maxlength="100" :placeholder="__('partner.title_example')" class="sm:col-span-2"/>
             <x-field name="category" type="select" :label="__('food.category')"><option value="">{{ __('app.choose') }}</option>@foreach (App\Enums\FoodCategory::cases() as $case)<option value="{{ $case->value }}" @selected(old('category', $listing->category?->value) === $case->value)>{{ $case->label() }}</option>@endforeach</x-field>
-            <x-field name="photo" type="file" :label="__('partner.photo')" optional accept="image/jpeg,image/png,image/webp" :hint="__('partner.photo_hint')"/>
+            @unless (App\Services\DemoService::enabled())<x-field name="photo" type="file" :label="__('partner.photo')" optional accept="image/jpeg,image/png,image/webp" :hint="__('partner.photo_hint')"/>@endunless
             <x-field name="description" type="textarea" :label="__('partner.description')" optional :value="$listing->description" maxlength="500" class="sm:col-span-2"/>
             @foreach (['diets' => [App\Enums\Diet::cases(), __('food.diet'), __('partner.diet_hint')], 'allergens' => [App\Enums\Allergen::cases(), __('food.allergens'), __('partner.allergen_hint')]] as $field => [$cases, $label, $hint])
                 <fieldset class="sm:col-span-2"><legend class="font-semibold">{{ $label }}</legend><p class="mb-2.5 text-sm text-muted">{{ $hint }}</p>

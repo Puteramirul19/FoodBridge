@@ -11,6 +11,9 @@ return [
     // Filesystem disk for listing photos: "public" or "s3".
     'photo_disk' => env('PHOTO_DISK', 'public'),
 
+    // Public demo: one-click accounts, and all data is wiped every day.
+    'demo' => (bool) env('DEMO_MODE', false),
+
     // Password for the sample accounts. Required to seed a live site.
     'demo_password' => env('DEMO_PASSWORD'),
 

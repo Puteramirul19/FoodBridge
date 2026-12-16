@@ -113,7 +113,40 @@ php artisan optimize
 
 Then create the first admin with `php artisan foodbridge:admin`.
 
-To show sample data on a demo site, set `DEMO_PASSWORD` and run `php artisan db:seed --force`. Without that setting the command stops, so a live site never gets accounts with a known password.
+### As a public demo
+
+Set `DEMO_MODE=true` to let anyone try the site:
+
+- Visitors pick person, shop or admin with one click. Nobody needs a password, and each visitor collecting food gets their own guest account.
+- The first visit of each day **wipes the database** and adds fresh sample data. It refuses if it finds an account that is not `@example.com`.
+- Signing up, changing accounts or passwords, suspending, taking food down and uploading photos are turned off.
+
+Without demo mode, `php artisan db:seed --force` adds sample accounts only if `DEMO_PASSWORD` is set, so a live site never gets accounts with a known password.
+
+### Demo on Railway's free plan
+
+1. Create a project from this GitHub repository, then add a MySQL database to it.
+2. On the app service, generate a public domain and set these variables:
+
+```
+APP_NAME=FoodBridge
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=<output of: php artisan key:generate --show>
+APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+DB_CONNECTION=mysql
+DB_HOST=${{MySQL.MYSQLHOST}}
+DB_PORT=${{MySQL.MYSQLPORT}}
+DB_DATABASE=${{MySQL.MYSQLDATABASE}}
+DB_USERNAME=${{MySQL.MYSQLUSER}}
+DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+LOG_CHANNEL=stderr
+SESSION_SECURE_COOKIE=true
+TRUSTED_PROXIES=*
+DEMO_MODE=true
+```
+
+Railway builds the front end, creates the tables and starts the site by itself. `MySQL` is the database service's name; change it if yours is different. The first visit adds the sample data.
 
 ## Troubleshooting
 

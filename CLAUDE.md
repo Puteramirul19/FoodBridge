@@ -18,13 +18,17 @@ On screen say "shop", "food", "pickup" and "reservation". "Partner", "listing" a
 
 ## Rules to keep
 
-- **States are worked out, never stored by a timer.** `Listing::state()` and `Rescue::state()` derive Ended, Full and Missed from the facts. Reading a page must never write. There is no scheduler.
+- **States are worked out, never stored by a timer.** `Listing::state()` and `Rescue::state()` derive Ended, Full and Missed from the facts. Reading a page must never write. There is no scheduler. The one exception is demo mode, below.
 - **All reserving, cancelling, collecting and withdrawing goes through `app/Services/RescueService.php`.** It locks the listing row first, so portions cannot be oversold. `portions_left` changes only there and in `Partner/ListingController`, under the same lock.
 - Rescues are closed, never deleted. Their history feeds the numbers.
 - A pickup can be confirmed after the window closes, because shops confirm late.
 - `role`, `is_active` and `approved_at` are not mass assignable. Keep it that way.
 - Broken rules throw `RescueException` with a translated message for the person.
 - A limit on upcoming pickups per person, the languages and the photo disk are in `config/foodbridge.php`.
+
+## Demo mode
+
+`DEMO_MODE=true` runs a public demo. **It wipes the database on the first visit of each day** (`DemoService`, `ResetDemo`). New actions that send email, take personal details, upload files or damage the sample data need the `demo.locked` middleware. Keep every sample account on `@example.com`: the wipe refuses to run if it finds any other.
 
 ## Text and design
 
