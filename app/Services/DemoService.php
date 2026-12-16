@@ -20,7 +20,7 @@ use RuntimeException;
  */
 class DemoService
 {
-    private const RESET_KEY = 'demo:reset-on';
+    private const ADMIN = 'admin@example.com';
 
     private const GUEST_KEY = 'demo_guest';
 
@@ -53,13 +53,14 @@ class DemoService
         return match ($role) {
             Role::Rescuer => $this->guest($session),
             Role::Partner => $this->shop($session),
-            Role::Admin => User::where('email', 'admin@example.com')->sole(),
+            Role::Admin => User::where('email', self::ADMIN)->sole(),
         };
     }
 
+    /** Read from the data itself: hosts may clear the cache on every start. */
     private function isFresh(): bool
     {
-        return Cache::get(self::RESET_KEY) === today()->toDateString();
+        return (bool) User::where('email', self::ADMIN)->first()?->updated_at->isToday();
     }
 
     private function reset(): void
@@ -73,8 +74,6 @@ class DemoService
             User::query()->delete(); // Shops, listings and rescues go with them.
             app(DatabaseSeeder::class)->run();
         });
-
-        Cache::forever(self::RESET_KEY, today()->toDateString());
     }
 
     /** Each visitor gets their own account, so nobody uses up another's limit. */

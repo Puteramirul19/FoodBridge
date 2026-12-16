@@ -41,6 +41,11 @@ class DemoTest extends TestCase
         $this->get('/')->assertOk();
         $this->assertSame($first->count() + 1, User::count());
 
+        // A restart clears the cache. That must not wipe the day's visitors.
+        cache()->flush();
+        $this->get('/')->assertOk();
+        $this->assertSame($first->count() + 1, User::count());
+
         $this->travel(1)->days();
         auth()->forgetGuards(); // Read the user again, as a real request would.
         $this->get(route('food.index'))->assertOk()->assertSee('Sourdough and wholemeal loaves');
