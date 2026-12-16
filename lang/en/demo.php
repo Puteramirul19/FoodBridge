@@ -1,12 +1,12 @@
 <?php
 
 return [
-    'title' => 'Demo',
-    'daily' => 'Made-up shops and food. Everything resets each day.',
+    'title' => 'Preview',
+    'daily' => 'Sample shops and food, refreshed every day.',
     'view_as' => 'View as',
-    'locked' => 'That is turned off in this demo.',
-    'page_locked' => 'This is a demo, so this form does not save anything. Please do not enter real details.',
-    'choose' => 'Try the demo',
+    'locked' => 'That is turned off in this preview.',
+    'page_locked' => 'This is a preview, so this form does not save anything. Please do not enter real details.',
+    'choose' => 'Try FoodBridge',
     'choose_lead' => 'Pick a side. You can switch at any time from the bar at the top.',
     'roles' => [
         'rescuer' => 'Person',
